@@ -1,88 +1,84 @@
-import { site } from "@/lib/site";
-import { Reveal } from "@/app/components/motion/Reveal";
-import { SectionHeading } from "@/app/components/ui/SectionHeading";
+"use client";
 
-const connectLinks = [
+import { ArrowUpRight } from "@phosphor-icons/react";
+import { site } from "@/lib/site";
+
+interface ContactProps {
+  onOpenAssistant: () => void;
+}
+
+const socialItems = [
   site.socials.github,
   site.socials.linkedin,
   site.socials.medium,
   site.socials.instagram,
-];
+] as const;
 
-export function Contact() {
+export function Contact({ onOpenAssistant }: ContactProps) {
   return (
-    <section id="contact" className="mx-auto max-w-6xl px-6 py-24 md:py-32 lg:px-8">
-      <Reveal>
-        <SectionHeading num="07" label="CONNECT" title="Contact" />
-      </Reveal>
-
-      <div className="grid gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <Reveal>
-            <p className="font-display text-3xl leading-tight text-fg md:text-5xl">
-              Have a problem worth solving?
-              <br />
-              <span className="text-accent">Let&rsquo;s build something.</span>
+    <footer
+      id="contact"
+      data-theme="night"
+      className="border-t border-line-night bg-night text-on-night"
+    >
+      <div className="mx-auto max-w-6xl px-6 py-20 md:py-24">
+        <div className="grid gap-12 md:grid-cols-12 md:items-start">
+          <div className="md:col-span-7">
+            <h2 className="text-3xl font-semibold tracking-tight text-on-night md:text-5xl">
+              Have a project in mind?
+            </h2>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-on-night-muted">
+              I take on freelance websites, e-commerce, business software and AI builds.
             </p>
-          </Reveal>
 
-          <Reveal delay={0.05}>
-            <a
-              href={site.socials.email.href}
-              className="group mt-10 inline-flex items-center gap-2 border-b border-line-strong pb-1 font-display text-xl text-fg transition-colors hover:border-accent hover:text-accent md:text-2xl"
-            >
-              {site.emailAddress}
-              <span
-                aria-hidden
-                className="text-muted transition-colors group-hover:text-accent"
+            <div className="mt-8 flex flex-wrap items-center gap-5">
+              <a
+                href={site.socials.email.href}
+                className="inline-flex items-center justify-center bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition-opacity duration-200 hover:opacity-90 rounded-[2px]"
               >
-                ↗
-              </span>
-            </a>
-          </Reveal>
-
-          <Reveal delay={0.1}>
-            <div className="mt-8 flex items-center gap-2.5">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-terminal opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-terminal" />
-              </span>
-              <span className="font-mono text-[11px] tracking-[0.2em] text-terminal">
-                {site.availability}
-              </span>
+                Email me
+              </a>
+              <a
+                href={site.socials.email.href}
+                className="text-sm text-on-night underline decoration-line-night-strong underline-offset-4 transition-colors duration-200 hover:text-accent"
+              >
+                {site.emailAddress}
+              </a>
             </div>
-          </Reveal>
-        </div>
+          </div>
 
-        <div className="lg:col-span-5">
-          <Reveal delay={0.1}>
-            <p className="font-mono text-[10px] tracking-[0.3em] text-faint">
-              ELSEWHERE
-            </p>
-            <div className="mt-4 grid grid-cols-2 gap-px border border-line bg-line">
-              {connectLinks.map((s) => (
+          <div className="border-t border-line-night pt-6 md:col-span-5 md:border-t-0 md:pt-0">
+            <div className="grid grid-cols-2 gap-x-8 gap-y-4">
+              {socialItems.map((item) => (
                 <a
-                  key={s.key}
-                  href={s.href}
+                  key={item.key}
+                  href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between gap-2 bg-[#080a14] px-4 py-5 transition-colors hover:bg-surface-2"
+                  className="flex items-center justify-between border-b border-line-night pb-3 text-sm text-on-night transition-colors duration-200 hover:border-line-night-strong hover:text-accent"
                 >
-                  <span className="font-mono text-[11px] tracking-[0.2em] text-muted transition-colors group-hover:text-fg">
-                    {s.short}
-                  </span>
-                  <span
-                    aria-hidden
-                    className="text-faint transition-colors group-hover:text-accent"
-                  >
-                    ↗
-                  </span>
+                  <span>{item.label}</span>
+                  <ArrowUpRight size={15} aria-hidden="true" />
                 </a>
               ))}
             </div>
-          </Reveal>
+
+            <button
+              type="button"
+              onClick={onOpenAssistant}
+              className="mt-6 inline-flex items-center gap-2.5 border border-line-night-strong bg-night-2 px-4 py-2.5 text-sm text-on-night transition-colors duration-200 hover:border-on-night rounded-[2px]"
+            >
+              <span aria-hidden="true" className="h-1.5 w-1.5 bg-accent" />
+              <span>Ask Nemo — portfolio assistant</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-16 flex flex-col gap-2 border-t border-line-night pt-6 text-xs text-on-night-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 {site.fullName}</p>
+          <p>Built with Next.js, React Three Fiber, Blender and Motion</p>
         </div>
       </div>
-    </section>
+    </footer>
   );
 }
