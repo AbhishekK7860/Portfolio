@@ -38,7 +38,7 @@ export function LabShowcase() {
           <div className="grid gap-10 border-b border-line-night pb-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7">
               <p className="font-mono text-xs text-on-night-muted">
-                Blender 5.3 · React Three Fiber · ThreeUI · GLSL
+                Blender 5.3 · React Three Fiber · GLSL
               </p>
               <h1 className="mt-3 text-4xl font-semibold tracking-tight text-on-night md:text-6xl">
                 Interactive 3D Lab
