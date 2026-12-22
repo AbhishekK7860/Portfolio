@@ -80,8 +80,8 @@ export function TopBar({ onOpenAssistant }: TopBarProps) {
   };
 
   const headerTone = overNight
-    ? "bg-night/96 text-on-night border-line-night"
-    : "bg-paper/96 text-ink border-line";
+    ? "bg-night text-on-night border-line-night"
+    : "bg-paper text-ink border-line";
 
   const mutedTone = overNight
     ? "text-on-night-muted hover:text-on-night"

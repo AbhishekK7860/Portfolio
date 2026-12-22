@@ -106,7 +106,8 @@ export function HeroSequence({
 
       ctx.clearRect(0, 0, targetW, targetH);
 
-      const scale = Math.min(targetW / img.naturalWidth, targetH / img.naturalHeight);
+      // Cover crop keeps warm studio background edge-to-edge inside frame
+      const scale = Math.max(targetW / img.naturalWidth, targetH / img.naturalHeight);
       const drawW = img.naturalWidth * scale;
       const drawH = img.naturalHeight * scale;
       const offsetX = (targetW - drawW) * 0.5;
@@ -131,7 +132,6 @@ export function HeroSequence({
       images[idx] = img;
     };
 
-    // Load frame 0 first for immediate canvas readiness
     loadFrame(0, () => {
       drawFrame(images[0]);
       drawnFrame = 0;
@@ -155,7 +155,7 @@ export function HeroSequence({
       if (cancelled) return;
 
       const target = Math.max(0, Math.min(count - 1, progress.get() * (count - 1)));
-      currentFrame += (target - currentFrame) * 0.15;
+      currentFrame += (target - currentFrame) * 0.16;
 
       const desired = Math.round(currentFrame);
       if (desired !== drawnFrame) {
@@ -233,8 +233,8 @@ export function HeroSequence({
     const rect = wrapperRef.current.getBoundingClientRect();
     const nx = (event.clientX - rect.left) / rect.width - 0.5;
     const ny = (event.clientY - rect.top) / rect.height - 0.5;
-    tiltXRaw.set(-ny * 6);
-    tiltYRaw.set(nx * 6);
+    tiltXRaw.set(-ny * 5);
+    tiltYRaw.set(nx * 5);
   };
 
   const handlePointerLeave = () => {
@@ -246,14 +246,14 @@ export function HeroSequence({
     return (
       <div
         aria-hidden="true"
-        className="flex aspect-[16/10] w-full items-center justify-center border border-line bg-paper-2"
+        className="flex aspect-[16/10] w-full items-center justify-center rounded-[2px] border border-line bg-paper-2"
       >
         <div className="h-24 w-24 border border-line-strong" />
       </div>
     );
   }
 
-  const staticIndex = reduced ? Math.max(1, Math.round(manifest.count * 0.65)) : 1;
+  const staticIndex = reduced ? Math.max(1, Math.round(manifest.count * 0.55)) : 1;
   const posterSrc = formatFrameUrl(basePath, manifest.pattern, staticIndex);
 
   return (
@@ -265,16 +265,15 @@ export function HeroSequence({
       style={{ perspective: "1200px" }}
     >
       <motion.div
-        className="relative h-full w-full will-change-transform"
+        className="relative h-full w-full overflow-hidden rounded-[2px] border border-line bg-paper-2 will-change-transform"
         style={reduced ? undefined : { rotateX, rotateY }}
       >
-        {/* Immediate LCP poster */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={posterSrc}
           alt="Exploded modular 3D hardware core"
           fetchPriority="high"
-          className={`h-full w-full object-contain transition-opacity duration-200 ${
+          className={`h-full w-full object-cover transition-opacity duration-200 ${
             readyCanvas && !reduced ? "opacity-0" : "opacity-100"
           }`}
         />

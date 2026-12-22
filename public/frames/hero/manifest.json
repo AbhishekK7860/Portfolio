@@ -1,0 +1,9 @@
+{
+  "count": 120,
+  "width": 1280,
+  "height": 720,
+  "pattern": "frame_%03d.webp",
+  "fps": 12,
+  "source": "clean_gemini_generated_video_ed36c6f3.mp4",
+  "totalBytes": 2044582
+}

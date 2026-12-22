@@ -26,6 +26,7 @@ export function PersonalAssistant({ open, onClose }: PersonalAssistantProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const timeoutRef = useRef<number | null>(null);
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -44,7 +45,9 @@ export function PersonalAssistant({ open, onClose }: PersonalAssistantProps) {
   }, [messages, isLoading]);
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       abortRef.current?.abort();
       if (timeoutRef.current !== null) {
         window.clearTimeout(timeoutRef.current);
@@ -89,9 +92,9 @@ export function PersonalAssistant({ open, onClose }: PersonalAssistantProps) {
       const replyText = data.reply;
       setMessages((current) => [...current, { from: "assistant", text: replyText }]);
     } catch (error: unknown) {
+      if (!isMountedRef.current) return;
       if (error instanceof Error && error.name === "AbortError") {
-        if (!controller.signal.aborted) return;
-        console.warn("[PersonalAssistant] Chat request aborted or timed out.");
+        console.warn("[PersonalAssistant] Chat request timed out.");
       } else {
         console.error("[PersonalAssistant] Chat request failed:", error);
       }

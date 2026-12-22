@@ -1,37 +1,27 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { ArrowRight } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { serviceFilters, services, type ServiceFilterId } from "@/data/services";
 import { Reveal } from "@/app/components/motion/Reveal";
+import { SlabSequence } from "@/app/components/three/SlabSequence";
 
 export function WhatIBuild() {
   const reduced = useReducedMotion();
   const [filter, setFilter] = useState<ServiceFilterId>("all");
   const [selectedId, setSelectedId] = useState<string>(services[0].id);
-  const [hasSlab, setHasSlab] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/images/slab.webp", { method: "HEAD", signal: controller.signal })
-      .then((res) => {
-        if (!controller.signal.aborted && res.ok) {
-          setHasSlab(true);
-        }
-      })
-      .catch((error: unknown) => {
-        if (error instanceof Error && error.name === "AbortError") return;
-        console.warn("[WhatIBuild] Failed to probe slab visual:", error);
-      });
-    return () => controller.abort();
-  }, []);
 
   const visibleServices =
     filter === "all" ? services : services.filter((item) => item.filterGroup === filter);
 
-  const activeService =
-    visibleServices.find((item) => item.id === selectedId) ?? visibleServices[0];
+  const activeIndex = Math.max(
+    0,
+    visibleServices.findIndex((item) => item.id === selectedId),
+  );
+  const activeService = visibleServices[activeIndex] ?? visibleServices[0];
+  const slabProgress =
+    visibleServices.length > 1 ? activeIndex / (visibleServices.length - 1) : 0.6;
 
   const handleFilterChange = (nextFilter: ServiceFilterId) => {
     setFilter(nextFilter);
@@ -170,20 +160,7 @@ export function WhatIBuild() {
           <div className="lg:col-span-5 lg:sticky lg:top-24">
             <div className="overflow-hidden border border-line-night bg-night-2">
               <div className="relative aspect-[3/2] w-full border-b border-line-night bg-night">
-                {hasSlab ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src="/images/slab.webp"
-                    alt="Anodised aluminum layered hardware study"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center">
-                    <span className="font-mono text-xs text-on-night-muted">
-                      {activeService.index}
-                    </span>
-                  </div>
-                )}
+                <SlabSequence targetProgress={slabProgress} />
               </div>
 
               <div className="p-6">
