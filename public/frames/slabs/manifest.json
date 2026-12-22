@@ -1,0 +1,8 @@
+{
+  "count": 80,
+  "width": 960,
+  "height": 540,
+  "pattern": "frame_%03d.webp",
+  "source": "gemini_generated_video_280878cf.mp4",
+  "totalBytes": 680172
+}

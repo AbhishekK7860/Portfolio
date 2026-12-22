@@ -1,45 +1,45 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
+import { AppShell } from "@/app/components/AppShell";
 import "./globals.css";
 
-const inter = Inter({
+const geistSans = Geist({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-geist-sans",
   display: "swap",
 });
-const spaceGrotesk = Space_Grotesk({
+
+const geistMono = Geist_Mono({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-});
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Abhishek Kesarwani — AI / GenAI Builder",
-    template: "%s · Abhishek Kesarwani",
+    default: "Abhishek Kesarwani — Full-stack, AI & 3D web developer",
+    template: "%s | Abhishek Kesarwani",
   },
   description:
-    "AI / GenAI builder from India — focused on agentic systems, prompt engineering, AI evaluation, and reliable AI-assisted software.",
+    "Software & 3D web developer at Kinetic Drive Tech Solutions (built kineticdrive.in). Open to freelance websites, e-commerce stores, business software (ERP/CRM), Blender 3D and AI systems.",
   keywords: [
     "Abhishek Kesarwani",
+    "Kinetic Drive Tech Solutions",
+    "kineticdrive.in",
+    "freelance full-stack developer",
     "AI engineer",
-    "AI evaluation",
-    "multi-agent systems",
-    "generative AI",
+    "3D web developer",
     "Next.js",
-    "prompt engineering",
+    "Three.js",
+    "Blender",
+    "multi-agent systems",
   ],
   authors: [{ name: "Abhishek Kesarwani" }],
   creator: "Abhishek Kesarwani",
   openGraph: {
-    title: "Abhishek Kesarwani — AI / GenAI Builder",
+    title: "Abhishek Kesarwani — Full-stack, AI & 3D web developer",
     description:
-      "Multi-agent pipelines, LLM-powered applications, and immersive experiences at the intersection of AI, the web, and human creativity.",
+      "Interactive multi-page portfolio featuring Blender 3D models, WebGL shaders, and full-stack AI systems. Open to freelance projects.",
     type: "website",
   },
 };
@@ -50,11 +50,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body
-        className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} font-sans antialiased`}
-      >
-        {children}
+    <html lang="en">
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

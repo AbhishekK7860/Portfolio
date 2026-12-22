@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" fill="none" role="img" aria-label="Concept B Design System Color Tokens">
+  <rect width="1200" height="120" rx="4" fill="#0C0C0E"/>
+  <rect x="0.5" y="0.5" width="1199" height="119" rx="3.5" stroke="#FFFFFF" stroke-opacity="0.1"/>
+
+  <!-- 7 crisp architectural swatches -->
+  <g transform="translate(20, 18)">
+    <!-- Paper -->
+    <rect x="0" y="0" width="158" height="52" rx="2" fill="#F5F5F3" stroke="#FFFFFF" stroke-opacity="0.18"/>
+    <text x="0" y="72" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" fill="#F5F5F3">--color-paper</text>
+    <text x="0" y="87" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" fill="#A1A1A8">#F5F5F3 · Surface</text>
+
+    <!-- Paper 2 -->
+    <rect x="167" y="0" width="158" height="52" rx="2" fill="#EFEFEA" stroke="#FFFFFF" stroke-opacity="0.18"/>
+    <text x="167" y="72" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" fill="#F5F5F3">--color-paper-2</text>
+    <text x="167" y="87" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" fill="#A1A1A8">#EFEFEA · Elevated</text>
+
+    <!-- Ink -->
+    <rect x="334" y="0" width="158" height="52" rx="2" fill="#111113" stroke="#FFFFFF" stroke-opacity="0.22"/>
+    <text x="334" y="72" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" fill="#F5F5F3">--color-ink</text>
+    <text x="334" y="87" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" fill="#A1A1A8">#111113 · 17.5:1 AA</text>
+
+    <!-- Night -->
+    <rect x="501" y="0" width="158" height="52" rx="2" fill="#0C0C0E" stroke="#FFFFFF" stroke-opacity="0.28"/>
+    <text x="501" y="72" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" fill="#F5F5F3">--color-night</text>
+    <text x="501" y="87" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" fill="#A1A1A8">#0C0C0E · Dark canvas</text>
+
+    <!-- Night 2 -->
+    <rect x="668" y="0" width="158" height="52" rx="2" fill="#141417" stroke="#FFFFFF" stroke-opacity="0.22"/>
+    <text x="668" y="72" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" fill="#F5F5F3">--color-night-2</text>
+    <text x="668" y="87" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" fill="#A1A1A8">#141417 · Dark card</text>
+
+    <!-- Signal Vermilion -->
+    <rect x="835" y="0" width="158" height="52" rx="2" fill="#E04F26"/>
+    <text x="835" y="72" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" fill="#F5F5F3">--color-accent</text>
+    <text x="835" y="87" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" fill="#A1A1A8">#E04F26 · Single accent</text>
+
+    <!-- Accent on Paper -->
+    <rect x="1002" y="0" width="158" height="52" rx="2" fill="#B83B18"/>
+    <text x="1002" y="72" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" fill="#F5F5F3">--color-accent-on-paper</text>
+    <text x="1002" y="87" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" fill="#A1A1A8">#B83B18 · 5.23:1 AA</text>
+  </g>
+</svg>

@@ -1,57 +1,58 @@
 /**
- * SKILLS — grounded in tech that appears in real, public repositories
- * (github.com/AbhishekK7860), plus clearly-earned certifications.
- * No invented proficiencies. MongoDB / tools with no repo evidence are omitted.
+ * CAPABILITIES — grounded in tech verified across Abhishek's repositories
+ * and local builds, plus Blender for 3D PBR assets.
  */
 
-export interface SkillGroup {
-  num: string;
+export interface CapabilityGroup {
+  id: string;
   label: string;
   items: string[];
 }
 
-export const skillGroups: SkillGroup[] = [
+export const capabilityGroups: CapabilityGroup[] = [
   {
-    num: "01",
-    label: "LANGUAGES",
-    items: ["Python", "TypeScript", "JavaScript", "C", "C++"],
-  },
-  {
-    num: "02",
-    label: "AI / ML",
+    id: "ai-agents",
+    label: "AI & agents",
     items: [
-      "FAISS",
-      "sentence-transformers",
-      "Google ADK",
-      "Gemini",
+      "Multi-agent systems",
+      "Google ADK & Gemini",
+      "FAISS & RAG",
+      "Prompt engineering",
       "Vertex AI",
-      "RAG / Embeddings",
-      "Multi-Agent Systems",
-      "Prompt Engineering",
     ],
   },
   {
-    num: "03",
-    label: "APPLICATION DEVELOPMENT",
+    id: "fullstack-web",
+    label: "Full-stack web",
     items: [
-      "Next.js",
-      "React",
-      "FastAPI",
+      "Next.js & React",
+      "TypeScript & Python",
+      "FastAPI & REST APIs",
       "Tailwind CSS",
-      "Zod",
-      "Zustand",
-      "React Hook Form",
+      "Zod & Zustand",
     ],
   },
   {
-    num: "04",
-    label: "DATA / INFRA",
-    items: ["Supabase", "PostgreSQL", "Vercel", "Docker", "OpenRouter"],
+    id: "three-d-motion",
+    label: "3D & motion",
+    items: [
+      "Blender PBR assets",
+      "Three.js & R3F",
+      "Motion (React)",
+      "Scroll frame sequences",
+      "Canvas API",
+    ],
   },
   {
-    num: "05",
-    label: "QUALITY",
-    items: ["Vitest", "Playwright", "jest-axe / a11y", "Testing Library"],
+    id: "data-infra",
+    label: "Data & infra",
+    items: [
+      "Supabase & PostgreSQL",
+      "Firebase / Firestore",
+      "Docker & Vercel",
+      "Playwright & Vitest",
+      "OpenRouter",
+    ],
   },
 ];
 

@@ -11,18 +11,23 @@ interface RevealProps {
 }
 
 /**
- * Scroll-into-view reveal. Fades + rises once when it enters the viewport.
- * Fully static when the user prefers reduced motion.
+ * Subtle scroll-into-view rise without hiding primary content from no-JS users
+ * or stranding sections at opacity 0 during fast scrolls.
  */
-export function Reveal({ children, delay = 0, y = 24, className }: RevealProps) {
+export function Reveal({ children, delay = 0, y = 14, className }: RevealProps) {
   const reduced = useReducedMotion();
+
+  if (reduced) {
+    return <div className={className}>{children}</div>;
+  }
+
   return (
     <motion.div
       className={className}
-      initial={reduced ? false : { opacity: 0, y }}
-      whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-      transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }}
+      initial={{ y }}
+      whileInView={{ y: 0 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.45, delay, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </motion.div>
