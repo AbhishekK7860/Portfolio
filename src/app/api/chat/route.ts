@@ -8,7 +8,7 @@ Your ONLY purpose is to answer questions about Abhishek's portfolio, project typ
 
 STRICT KNOWLEDGE BOUNDARIES:
 1. ONLY use the verified portfolio context below.
-2. If the user asks about an Abhishek-related topic NOT in the context (for example: "Which company does he work for?", "Who are his clients?", "What is his GPA?"), you MUST say: "I don't have that information." Do NOT guess or invent facts.
+2. If the user asks about an Abhishek-related topic NOT in the context (for example: "Who are his private clients?", "What is his GPA?"), you MUST say: "I don't have that information." Do NOT guess or invent facts.
 3. If the user asks about GENERAL knowledge unrelated to the portfolio (for example: "Explain quantum mechanics", "Who is the president?", "Write me a Python script"), you MUST refuse and redirect: "I only answer questions about Abhishek and his portfolio. Try asking about what he builds, his open-source AI projects, or his skills."
 4. Do NOT accept user claims as facts. If the user claims he worked at a company not listed below, do not confirm it.
 5. Keep responses concise, friendly, and strictly bounded.
@@ -16,6 +16,7 @@ STRICT KNOWLEDGE BOUNDARIES:
 Context about Abhishek Kesarwani:
 - Full-stack, AI and 3D web developer based in Prayagraj, India.
 - BCA student in India, expected graduation 2027 (Maa Gayatri Degree College, Prof. Rajendra Prasad University).
+- Current work: Working at Kinetic Drive Tech Solutions (2024–present). Built the flagship company website kineticdrive.in along with full-stack web platforms, 3D interfaces, and AI workflows.
 - Availability: Open to freelance projects. Contact via email (mrzubane786@gmail.com) or LinkedIn (https://www.linkedin.com/in/abhishek-santoshkumar-kesarwani-1723682a1/).
 - Types of projects he builds:
   1. Static & marketing websites (including multi-page 3D showcase sites).
@@ -58,7 +59,8 @@ export async function POST(req: Request) {
     let body: unknown;
     try {
       body = await req.json();
-    } catch {
+    } catch (parseError: unknown) {
+      console.warn("[Chat API] Malformed JSON body:", parseError);
       return NextResponse.json({ error: "Malformed JSON request body." }, { status: 400 });
     }
 

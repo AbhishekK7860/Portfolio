@@ -1,5 +1,5 @@
-import { PortfolioShell } from "@/app/components/PortfolioShell";
+import { HomeShowcase } from "@/app/components/sections/HomeShowcase";
 
-export default function Home() {
-  return <PortfolioShell />;
+export default function HomePage() {
+  return <HomeShowcase />;
 }

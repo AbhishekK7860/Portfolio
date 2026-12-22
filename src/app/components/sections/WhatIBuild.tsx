@@ -6,6 +6,7 @@ import { ArrowRight } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { serviceFilters, services, type ServiceFilterId } from "@/data/services";
 import { Reveal } from "@/app/components/motion/Reveal";
+import { usePageTransition } from "@/app/components/motion/TransitionContext";
 import { SlabSequence } from "@/app/components/three/SlabSequence";
 import { ArchitecturalShaderField } from "@/app/components/three/ArchitecturalShaderField";
 import { Magnetic } from "@/app/components/ui/Magnetic";
@@ -17,8 +18,14 @@ const MonolithViewer = dynamic(
 
 type PreviewMode = "3d" | "film";
 
-export function WhatIBuild() {
+interface WhatIBuildProps {
+  headingAs?: "h1" | "h2";
+}
+
+export function WhatIBuild({ headingAs = "h2" }: WhatIBuildProps = {}) {
+  const HeadingTag = headingAs;
   const reduced = useReducedMotion();
+  const { navigateWithTransition } = usePageTransition();
   const [filter, setFilter] = useState<ServiceFilterId>("all");
   const [selectedId, setSelectedId] = useState<string>(services[0].id);
   const [previewMode, setPreviewMode] = useState<PreviewMode>("3d");
@@ -81,9 +88,9 @@ export function WhatIBuild() {
         <Reveal>
           <div className="flex flex-col gap-6 border-b border-line-night pb-8 md:flex-row md:items-end md:justify-between">
             <div>
-              <h2 className="text-3xl font-semibold tracking-tight text-on-night md:text-4xl">
+              <HeadingTag className="text-3xl font-semibold tracking-tight text-on-night md:text-4xl">
                 What I build
-              </h2>
+              </HeadingTag>
               <p className="mt-2 max-w-lg text-sm leading-relaxed text-on-night-muted">
                 Types of websites, business software and AI systems built for real workflows — client names kept private.
               </p>
@@ -299,7 +306,12 @@ export function WhatIBuild() {
                     <div className="mt-6">
                       <Magnetic intensity={0.22}>
                         <a
-                          href="#contact"
+                          href="/contact"
+                          onClick={(event) => {
+                            if (event.metaKey || event.ctrlKey) return;
+                            event.preventDefault();
+                            navigateWithTransition("/contact");
+                          }}
                           className="inline-flex items-center gap-2 bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition-transform duration-150 hover:opacity-90 active:scale-[0.97] rounded-[2px]"
                         >
                           <span>Discuss a similar project</span>

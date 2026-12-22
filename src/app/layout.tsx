@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { AppShell } from "@/app/components/AppShell";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,9 +21,11 @@ export const metadata: Metadata = {
     template: "%s | Abhishek Kesarwani",
   },
   description:
-    "Full-stack, AI and 3D web developer in Prayagraj, India — open to freelance websites, e-commerce stores, business software (ERP/CRM) and AI systems.",
+    "Software & 3D web developer at Kinetic Drive Tech Solutions (built kineticdrive.in). Open to freelance websites, e-commerce stores, business software (ERP/CRM), Blender 3D and AI systems.",
   keywords: [
     "Abhishek Kesarwani",
+    "Kinetic Drive Tech Solutions",
+    "kineticdrive.in",
     "freelance full-stack developer",
     "AI engineer",
     "3D web developer",
@@ -36,7 +39,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Abhishek Kesarwani — Full-stack, AI & 3D web developer",
     description:
-      "Open to freelance websites, e-commerce stores, business software (ERP/CRM), multi-agent AI systems and interactive 3D web builds.",
+      "Interactive multi-page portfolio featuring Blender 3D models, WebGL shaders, and full-stack AI systems. Open to freelance projects.",
     type: "website",
   },
 };
@@ -49,7 +52,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        {children}
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

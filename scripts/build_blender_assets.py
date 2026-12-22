@@ -381,6 +381,7 @@ def build_optical_dial():
         (0.32, 0.38),
         (0.14, 0.40),
         (0.005, 0.40),
+        (0.005, 0.24),
     ]
     inner_optic = add_lathe_mesh("inner_optic", inner_optic_profile, segments=72, axis="Y")
     assign_mat(inner_optic, mat_inner_lens)
@@ -495,7 +496,106 @@ def build_monolith_stack():
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ASSETS_DIR, "monolith_stack.blend"))
 
 
+def add_gimbal_ring(name, r_inner, r_outer, thickness, segments=96, bevel_w=0.018):
+    """Build a crisp chamfered rectangular-section gimbal ring centered in XY plane."""
+    mesh = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    ht = thickness * 0.5
+    profile = [
+        (r_inner + bevel_w, -ht),
+        (r_outer - bevel_w, -ht),
+        (r_outer, -ht + bevel_w),
+        (r_outer, ht - bevel_w),
+        (r_outer - bevel_w, ht),
+        (r_inner + bevel_w, ht),
+        (r_inner, ht - bevel_w),
+        (r_inner, -ht + bevel_w),
+    ]
+    rings = []
+    for s in range(segments):
+        theta = (2.0 * math.pi * s) / segments
+        ca, sa = math.cos(theta), math.sin(theta)
+        ring = [bm.verts.new((r * ca, r * sa, z)) for r, z in profile]
+        rings.append(ring)
+
+    pn = len(profile)
+    for s in range(segments):
+        sn = (s + 1) % segments
+        for p in range(pn):
+            pnxt = (p + 1) % pn
+            bm.faces.new((rings[s][p], rings[sn][p], rings[sn][pnxt], rings[s][pnxt]))
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    shade_smooth(obj)
+    return obj
+
+
+def build_gyro_core():
+    clear_scene()
+
+    mat_titanium = make_material("GyroTitanium", (0.72, 0.74, 0.78), metallic=0.95, roughness=0.22)
+    mat_anodised = make_material("GyroAnodised", (0.09, 0.095, 0.108), metallic=0.88, roughness=0.28)
+    mat_dark_core = make_material("GyroCoreMirror", (0.05, 0.055, 0.068), metallic=0.92, roughness=0.10, coat=0.9, coat_rough=0.04)
+    mat_vermilion = make_material("GyroVermilion", (0.88, 0.31, 0.15), metallic=0.25, roughness=0.26, emission=(0.88, 0.31, 0.15), emission_strength=0.85)
+
+    # Outer anodised gimbal ring + opposite axial pins along X
+    r_out = add_gimbal_ring("ring_outer_body", 1.24, 1.44, 0.16, segments=96, bevel_w=0.024)
+    assign_mat(r_out, mat_anodised)
+    outer_parts = [r_out]
+    for sx in (-1.18, 1.18):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=28, radius=0.045, depth=0.14, location=(sx, 0.0, 0.0), rotation=(0.0, math.pi * 0.5, 0.0))
+        pin = bpy.context.active_object
+        shade_smooth(pin)
+        assign_mat(pin, mat_titanium)
+        outer_parts.append(pin)
+    outer_ring = join_objects(outer_parts, "ring_outer")
+
+    # Middle brushed-titanium gimbal ring (rotated 90 deg around X initially)
+    r_mid = add_gimbal_ring("ring_mid_body", 0.94, 1.13, 0.14, segments=96, bevel_w=0.020)
+    assign_mat(r_mid, mat_titanium)
+    mid_parts = [r_mid]
+    for sy in (-0.89, 0.89):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=28, radius=0.040, depth=0.12, location=(0.0, sy, 0.0), rotation=(math.pi * 0.5, 0.0, 0.0))
+        pin = bpy.context.active_object
+        shade_smooth(pin)
+        assign_mat(pin, mat_anodised)
+        mid_parts.append(pin)
+    mid_ring = join_objects(mid_parts, "ring_mid")
+    mid_ring.rotation_euler = (math.pi * 0.36, 0.0, 0.0)
+
+    # Inner anodised gimbal ring
+    inner_ring = add_gimbal_ring("ring_inner", 0.66, 0.83, 0.11, segments=96, bevel_w=0.016)
+    assign_mat(inner_ring, mat_anodised)
+    inner_ring.rotation_euler = (0.0, math.pi * 0.28, 0.0)
+
+    # Signal-vermilion precision orbital ring
+    accent_ring = add_gimbal_ring("accent_ring", 0.52, 0.56, 0.036, segments=96, bevel_w=0.008)
+    assign_mat(accent_ring, mat_vermilion)
+    accent_ring.rotation_euler = (math.pi * 0.22, math.pi * 0.18, 0.0)
+
+    # Smooth central dark-mirror core sphere
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=0.38, location=(0.0, 0.0, 0.0))
+    core = bpy.context.active_object
+    core.name = "core_sphere"
+    core.data.name = "core_sphere"
+    shade_smooth(core)
+    assign_mat(core, mat_dark_core)
+
+    glb_path = os.path.join(MODELS_DIR, "gyro_core.glb")
+    export_glb(glb_path)
+
+    configure_studio_render(bg_rgb=(0.047, 0.047, 0.055), cam_loc=(3.4, -3.4, 2.2), cam_target=(0.0, 0.0, 0.0), res=(960, 720), samples=32)
+    bpy.context.scene.render.filepath = os.path.join(ASSETS_DIR, "preview_gyro.png")
+    bpy.ops.render.render(write_still=True)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ASSETS_DIR, "gyro_core.blend"))
+
+
 if __name__ == "__main__":
     build_optical_dial()
     build_monolith_stack()
-    print("[blender] Done building optical_dial.glb and monolith_stack.glb")
+    build_gyro_core()
+    print("[blender] Done building optical_dial.glb, monolith_stack.glb, and gyro_core.glb")

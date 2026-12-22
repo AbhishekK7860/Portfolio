@@ -8,9 +8,11 @@ import { HeroSequence } from "@/app/components/three/HeroSequence";
 import { ArchitecturalShaderField } from "@/app/components/three/ArchitecturalShaderField";
 import { MaskedHeadline } from "@/app/components/motion/MaskedHeadline";
 import { Magnetic } from "@/app/components/ui/Magnetic";
+import { usePageTransition } from "@/app/components/motion/TransitionContext";
 
 export function Hero() {
   const reduced = usePrefersReducedMotion();
+  const { navigateWithTransition } = usePageTransition();
   const scrollRef = useRef<HTMLElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -18,25 +20,30 @@ export function Hero() {
     offset: ["start start", "end end"],
   });
 
+  const handleLink = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigateWithTransition(href);
+  };
+
   return (
     <section
       id="home"
       ref={scrollRef}
-      className={`relative bg-paper text-ink ${reduced ? "" : "md:min-h-[190vh]"}`}
+      className={`relative bg-paper text-ink ${reduced ? "" : "md:min-h-[185vh]"}`}
     >
       <div
         className={`relative flex min-h-[min(100svh,860px)] items-center overflow-hidden pt-16 ${
           reduced ? "" : "md:sticky md:top-0 md:h-svh md:min-h-[700px]"
         }`}
       >
-        {/* Subtle pointer-reactive GLSL topographic field */}
         <ArchitecturalShaderField variant="paper" />
 
         <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-12 md:grid-cols-12 md:gap-12 md:py-16">
           <div className="min-w-0 md:col-span-6">
             <MaskedHeadline
               text={site.hero.headline}
-              className="text-[clamp(2.6rem,6vw,4.75rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink [overflow-wrap:break-word]"
+              className="text-[clamp(2.8rem,6.5vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-ink [overflow-wrap:break-word]"
             />
 
             <p className="mt-5 max-w-[34rem] text-base leading-relaxed text-ink-muted md:text-lg">
@@ -47,6 +54,7 @@ export function Hero() {
               <Magnetic>
                 <a
                   href={site.hero.primaryCta.href}
+                  onClick={(event) => handleLink(event, site.hero.primaryCta.href)}
                   className="inline-flex items-center justify-center bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition-transform duration-150 hover:opacity-90 active:scale-[0.97] rounded-[2px]"
                 >
                   {site.hero.primaryCta.label}
@@ -55,6 +63,7 @@ export function Hero() {
               <Magnetic intensity={0.2}>
                 <a
                   href={site.hero.secondaryCta.href}
+                  onClick={(event) => handleLink(event, site.hero.secondaryCta.href)}
                   className="inline-flex items-center justify-center border border-line-strong bg-card px-5 py-2.5 text-sm font-medium text-ink transition-transform duration-150 hover:border-ink active:scale-[0.97] rounded-[2px]"
                 >
                   {site.hero.secondaryCta.label}

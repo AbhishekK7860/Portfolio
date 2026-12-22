@@ -1,10 +1,10 @@
 /**
  * Central site configuration.
- * Verified public contact links from AbhishekK7860/Portfolio.
+ * Verified public contact links from AbhishekK7860/Portfolio & LinkedIn.
  */
 
 export interface NavSection {
-  id: string;
+  href: string;
   label: string;
 }
 
@@ -23,19 +23,30 @@ export const site = {
   education: "BCA, exp. 2027",
   availability: "Open to freelance projects",
 
+  currentWork: {
+    company: "Kinetic Drive Tech Solutions",
+    role: "Software & 3D Web Developer",
+    period: "2024 — Present",
+    siteLabel: "kineticdrive.in",
+    siteUrl: "https://kineticdrive.in",
+    summary:
+      "Currently working at Kinetic Drive Tech Solutions — built the flagship company website (kineticdrive.in) along with full-stack web platforms, interactive 3D interfaces and AI workflows.",
+  },
+
   hero: {
     headline: "Abhishek Kesarwani",
     summary:
-      "Full-stack, AI and 3D web developer building websites, business software and AI systems that hold up in production.",
-    primaryCta: { label: "See what I build", href: "#work" },
-    secondaryCta: { label: "Start a freelance project", href: "#contact" },
+      "Full-stack, AI and 3D web developer building interactive websites, business software and AI systems that hold up in production.",
+    primaryCta: { label: "Explore work", href: "/work" },
+    secondaryCta: { label: "Enter 3D Lab", href: "/lab" },
   },
 
   nav: [
-    { id: "work", label: "Work" },
-    { id: "about", label: "About" },
-    { id: "notes", label: "Notes" },
-    { id: "contact", label: "Contact" },
+    { href: "/", label: "Home" },
+    { href: "/work", label: "Work" },
+    { href: "/lab", label: "3D Lab" },
+    { href: "/about", label: "About" },
+    { href: "/contact", label: "Contact" },
   ] satisfies NavSection[],
 
   socials: {

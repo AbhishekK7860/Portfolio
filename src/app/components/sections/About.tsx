@@ -19,15 +19,20 @@ const GROUP_ICONS = {
   "data-infra": Database,
 } as const;
 
-export function About() {
+interface AboutProps {
+  headingAs?: "h1" | "h2";
+}
+
+export function About({ headingAs = "h2" }: AboutProps = {}) {
+  const HeadingTag = headingAs;
   return (
     <section id="about" className="bg-paper text-ink">
       <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
         <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
           <Reveal className="min-w-0 lg:col-span-6">
-            <h2 className="text-3xl font-semibold leading-[1.1] tracking-tight text-ink md:text-4xl">
+            <HeadingTag className="text-3xl font-semibold leading-[1.1] tracking-tight text-ink md:text-4xl">
               {about.heading}
-            </h2>
+            </HeadingTag>
 
             <div className="mt-6 space-y-4 text-base leading-relaxed text-ink-muted">
               {about.paragraphs.map((paragraph) => (
