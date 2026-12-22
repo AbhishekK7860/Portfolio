@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MotionConfig } from "motion/react";
 import { TopBar } from "@/app/components/shell/TopBar";
 import { PersonalAssistant } from "@/app/components/PersonalAssistant";
 import { Hero } from "@/app/components/sections/Hero";
@@ -13,7 +14,7 @@ export function PortfolioShell() {
   const [assistantOpen, setAssistantOpen] = useState(false);
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <TopBar onOpenAssistant={() => setAssistantOpen(true)} />
       <main>
         <Hero />
@@ -23,6 +24,6 @@ export function PortfolioShell() {
       </main>
       <Contact onOpenAssistant={() => setAssistantOpen(true)} />
       <PersonalAssistant open={assistantOpen} onClose={() => setAssistantOpen(false)} />
-    </>
+    </MotionConfig>
   );
 }

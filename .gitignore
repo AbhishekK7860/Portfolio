@@ -50,3 +50,6 @@ task.md
 # raw source video assets (keep locally; commit sliced public/frames/*.webp)
 *.mp4
 
+# local Blender working files and preview renders (commit public/models/*.glb)
+assets/blender/
+

@@ -22,7 +22,7 @@ export function NotesSection() {
               {projects.map((project) => (
                 <li
                   key={project.id}
-                  className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="group flex flex-col gap-3 py-4 transition-transform duration-200 hover:translate-x-1 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-ink">{project.name}</p>
@@ -81,7 +81,7 @@ export function NotesSection() {
                     href={article.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-start justify-between gap-4 py-4"
+                    className="group flex items-start justify-between gap-4 py-4 transition-transform duration-200 hover:translate-x-1"
                   >
                     <span className="text-sm font-medium leading-snug text-ink transition-colors duration-200 group-hover:text-accent-on-paper">
                       {article.title}

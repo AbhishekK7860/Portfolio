@@ -2,6 +2,7 @@
 
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { site } from "@/lib/site";
+import { Magnetic } from "@/app/components/ui/Magnetic";
 
 interface ContactProps {
   onOpenAssistant: () => void;
@@ -32,12 +33,14 @@ export function Contact({ onOpenAssistant }: ContactProps) {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-5">
-              <a
-                href={site.socials.email.href}
-                className="inline-flex items-center justify-center bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition-opacity duration-200 hover:opacity-90 rounded-[2px]"
-              >
-                Email me
-              </a>
+              <Magnetic>
+                <a
+                  href={site.socials.email.href}
+                  className="inline-flex items-center justify-center bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition-transform duration-150 hover:opacity-90 active:scale-[0.97] rounded-[2px]"
+                >
+                  Email me
+                </a>
+              </Magnetic>
               <a
                 href={site.socials.email.href}
                 className="text-sm text-on-night underline decoration-line-night-strong underline-offset-4 transition-colors duration-200 hover:text-accent"
@@ -63,14 +66,18 @@ export function Contact({ onOpenAssistant }: ContactProps) {
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={onOpenAssistant}
-              className="mt-6 inline-flex items-center gap-2.5 border border-line-night-strong bg-night-2 px-4 py-2.5 text-sm text-on-night transition-colors duration-200 hover:border-on-night rounded-[2px]"
-            >
-              <span aria-hidden="true" className="h-1.5 w-1.5 bg-accent" />
-              <span>Ask Nemo — portfolio assistant</span>
-            </button>
+            <div className="mt-6">
+              <Magnetic intensity={0.2}>
+                <button
+                  type="button"
+                  onClick={onOpenAssistant}
+                  className="inline-flex items-center gap-2.5 border border-line-night-strong bg-night-2 px-4 py-2.5 text-sm text-on-night transition-transform duration-150 hover:border-on-night active:scale-[0.97] rounded-[2px]"
+                >
+                  <span aria-hidden="true" className="h-1.5 w-1.5 bg-accent" />
+                  <span>Ask Nemo — portfolio assistant</span>
+                </button>
+              </Magnetic>
+            </div>
           </div>
         </div>
 

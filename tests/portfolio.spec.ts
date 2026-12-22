@@ -56,8 +56,34 @@ test("What I build tablist switches preview panel and filters cleanly", async ({
     workSection.getByText("Fleet and logistics ERP with compliance and double-entry accounting"),
   ).toBeVisible();
 
+  // Switch between real-time Blender 3D and motion film sequence
+  await workSection.getByRole("button", { name: "Motion film" }).click();
+  await expect(workSection.getByRole("button", { name: "Motion film" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await workSection.getByRole("button", { name: "Live 3D" }).click();
+  await expect(workSection.getByRole("button", { name: "Live 3D" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
   await workSection.getByRole("button", { name: "AI systems" }).click();
   await expect(workSection.getByRole("tab", { name: /AI systems & agents/i })).toBeVisible();
+});
+
+test("About Blender 3D dial toggles Explode layers and Turntable film", async ({ page }) => {
+  await page.goto("/");
+
+  const aboutSection = page.locator("#about");
+  await aboutSection.scrollIntoViewIfNeeded();
+  const explodeBtn = aboutSection.getByRole("button", { name: "Explode layers" });
+  await expect(explodeBtn).toBeVisible();
+  await explodeBtn.click();
+  await expect(aboutSection.getByRole("button", { name: "Assemble" })).toBeVisible();
+
+  await aboutSection.getByRole("button", { name: "Turntable" }).click();
+  await expect(aboutSection.getByText("Interactive turntable — move to rotate")).toBeVisible();
 });
 
 test("Nemo dialog opens and closes from the header without overlapping footer", async ({ page }) => {

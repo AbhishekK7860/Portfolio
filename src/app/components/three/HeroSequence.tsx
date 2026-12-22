@@ -34,6 +34,7 @@ export function HeroSequence({
   const reduced = usePrefersReducedMotion();
   const [manifest, setManifest] = useState<FrameManifest | null>(null);
   const [readyCanvas, setReadyCanvas] = useState(false);
+  const [pct, setPct] = useState(0);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -48,19 +49,27 @@ export function HeroSequence({
 
     fetch(`${basePath}/manifest.json`, { signal: controller.signal })
       .then(async (res) => {
-        if (!res.ok) return null;
-        const json = (await res.json()) as Partial<FrameManifest>;
+        if (!res.ok) {
+          console.warn(`[HeroSequence] Manifest returned HTTP ${res.status}.`);
+          return null;
+        }
+        const json: unknown = await res.json();
+        if (typeof json !== "object" || json === null) {
+          console.warn("[HeroSequence] Manifest payload is not an object.");
+          return null;
+        }
+        const candidate = json as Partial<FrameManifest>;
         if (
-          typeof json.count !== "number" ||
-          json.count < 1 ||
-          typeof json.width !== "number" ||
-          typeof json.height !== "number" ||
-          typeof json.pattern !== "string"
+          typeof candidate.count !== "number" ||
+          candidate.count < 1 ||
+          typeof candidate.width !== "number" ||
+          typeof candidate.height !== "number" ||
+          typeof candidate.pattern !== "string"
         ) {
           console.warn("[HeroSequence] Invalid frame manifest shape.");
           return null;
         }
-        return json as FrameManifest;
+        return candidate as FrameManifest;
       })
       .then((parsed) => {
         if (!controller.signal.aborted && parsed) {
@@ -188,6 +197,8 @@ export function HeroSequence({
     };
 
     const wakeLoop = () => {
+      const nextPct = Math.round(Math.max(0, Math.min(1, progress.get())) * 100);
+      setPct((prev) => (Math.abs(prev - nextPct) >= 1 || nextPct === 0 || nextPct === 100 ? nextPct : prev));
       if (!cancelled && rafId === 0) {
         rafId = window.requestAnimationFrame(tick);
       }
@@ -229,8 +240,9 @@ export function HeroSequence({
   }, [basePath, manifest, progress, reduced]);
 
   const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (reduced || !wrapperRef.current) return;
+    if (reduced || event.pointerType === "touch" || !wrapperRef.current) return;
     const rect = wrapperRef.current.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
     const nx = (event.clientX - rect.left) / rect.width - 0.5;
     const ny = (event.clientY - rect.top) / rect.height - 0.5;
     tiltXRaw.set(-ny * 5);
@@ -253,19 +265,29 @@ export function HeroSequence({
     );
   }
 
-  const staticIndex = reduced ? Math.max(1, Math.round(manifest.count * 0.55)) : 1;
+  const staticIndex = reduced ? Math.max(1, Math.round(manifest.count * 0.85)) : 1;
   const posterSrc = formatFrameUrl(basePath, manifest.pattern, staticIndex);
+
+  const stageLabel = reduced
+    ? "Exploded 7-layer stack"
+    : pct < 22
+      ? "Assembled chassis"
+      : pct < 52
+        ? "Optical glass plates"
+        : pct < 82
+          ? "Internal logic core"
+          : "Exploded 7-layer stack";
 
   return (
     <div
       ref={wrapperRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative aspect-[16/10] w-full select-none"
+      className="relative w-full select-none"
       style={{ perspective: "1200px" }}
     >
       <motion.div
-        className="relative h-full w-full overflow-hidden rounded-[2px] border border-line bg-paper-2 will-change-transform"
+        className="relative aspect-[16/10] w-full overflow-hidden rounded-[2px] border border-line bg-paper-2 will-change-transform"
         style={reduced ? undefined : { rotateX, rotateY }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -286,6 +308,24 @@ export function HeroSequence({
           />
         )}
       </motion.div>
+
+      {/* Synchronized scroll telemetry strip */}
+      <div className="mt-2.5 flex items-center justify-between gap-4 border-t border-line pt-2 font-mono text-[11px] text-ink-muted">
+        <span className="truncate">{stageLabel}</span>
+        <div className="flex shrink-0 items-center gap-2.5">
+          <span className="tabular-nums text-ink">
+            {reduced ? "85%" : `${String(pct).padStart(2, "0")}%`}
+          </span>
+          {!reduced && (
+            <span className="relative h-[2px] w-16 overflow-hidden bg-line-strong" aria-hidden="true">
+              <span
+                className="absolute inset-y-0 left-0 w-full origin-left bg-accent will-change-transform"
+                style={{ transform: `scaleX(${Math.max(0.04, pct / 100)})` }}
+              />
+            </span>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

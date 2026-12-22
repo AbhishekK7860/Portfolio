@@ -1,16 +1,27 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState, type KeyboardEvent } from "react";
 import { ArrowRight } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { serviceFilters, services, type ServiceFilterId } from "@/data/services";
 import { Reveal } from "@/app/components/motion/Reveal";
 import { SlabSequence } from "@/app/components/three/SlabSequence";
+import { ArchitecturalShaderField } from "@/app/components/three/ArchitecturalShaderField";
+import { Magnetic } from "@/app/components/ui/Magnetic";
+
+const MonolithViewer = dynamic(
+  () => import("@/app/components/three/MonolithViewer").then((mod) => mod.MonolithViewer),
+  { ssr: false },
+);
+
+type PreviewMode = "3d" | "film";
 
 export function WhatIBuild() {
   const reduced = useReducedMotion();
   const [filter, setFilter] = useState<ServiceFilterId>("all");
   const [selectedId, setSelectedId] = useState<string>(services[0].id);
+  const [previewMode, setPreviewMode] = useState<PreviewMode>("3d");
 
   const visibleServices =
     filter === "all" ? services : services.filter((item) => item.filterGroup === filter);
@@ -61,9 +72,12 @@ export function WhatIBuild() {
     <section
       id="work"
       data-theme="night"
-      className="border-t border-line-night bg-night text-on-night"
+      className="relative overflow-hidden border-t border-line-night bg-night text-on-night"
     >
-      <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+      {/* Subtle pointer-reactive GLSL field */}
+      <ArchitecturalShaderField variant="night" />
+
+      <div className="relative z-10 mx-auto max-w-6xl px-6 py-20 md:py-28">
         <Reveal>
           <div className="flex flex-col gap-6 border-b border-line-night pb-8 md:flex-row md:items-end md:justify-between">
             <div>
@@ -78,7 +92,7 @@ export function WhatIBuild() {
             <div
               role="group"
               aria-label="Filter project types"
-              className="flex items-center gap-6"
+              className="flex items-center gap-2"
             >
               {serviceFilters.map((item) => {
                 const active = filter === item.id;
@@ -88,13 +102,23 @@ export function WhatIBuild() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => handleFilterChange(item.id)}
-                    className={`border-b-2 pb-1.5 text-sm transition-colors duration-200 ${
+                    className={`relative px-3 py-1.5 text-sm transition-colors duration-150 ${
                       active
-                        ? "border-on-night font-medium text-on-night"
-                        : "border-transparent text-on-night-muted hover:text-on-night"
+                        ? "font-medium text-on-night"
+                        : "text-on-night-muted hover:text-on-night"
                     }`}
                   >
-                    {item.label}
+                    {active && (
+                      <motion.span
+                        layoutId={reduced ? undefined : "work-filter-pill"}
+                        aria-hidden="true"
+                        transition={
+                          reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }
+                        }
+                        className="absolute inset-x-0 bottom-0 h-[2px] bg-on-night"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
                   </button>
                 );
               })}
@@ -124,12 +148,22 @@ export function WhatIBuild() {
                   onMouseEnter={() => setSelectedId(service.id)}
                   onFocus={() => setSelectedId(service.id)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
-                  className={`group flex w-full items-center justify-between gap-4 border-l-2 py-5 pl-4 pr-3 text-left transition-colors duration-200 ${
+                  className={`group relative flex w-full items-center justify-between gap-4 py-5 pl-5 pr-3 text-left transition-colors duration-150 ${
                     isSelected
-                      ? "border-l-accent bg-night-2 text-on-night"
-                      : "border-l-transparent text-on-night hover:bg-night-2/60"
+                      ? "bg-night-2/95 text-on-night"
+                      : "text-on-night hover:bg-night-2/55"
                   }`}
                 >
+                  {isSelected && (
+                    <motion.span
+                      layoutId={reduced ? undefined : "work-active-rail"}
+                      aria-hidden="true"
+                      transition={
+                        reduced ? { duration: 0 } : { type: "spring", stiffness: 460, damping: 34 }
+                      }
+                      className="absolute inset-y-0 left-0 w-[2px] bg-accent"
+                    />
+                  )}
                   <div className="flex min-w-0 items-baseline gap-4">
                     <span className="shrink-0 font-mono text-xs text-on-night-muted">
                       {service.index}
@@ -158,9 +192,60 @@ export function WhatIBuild() {
           </div>
 
           <div className="lg:col-span-5 lg:sticky lg:top-24">
-            <div className="overflow-hidden border border-line-night bg-night-2">
+            <div className="overflow-hidden rounded-[2px] border border-line-night bg-night-2">
               <div className="relative aspect-[3/2] w-full border-b border-line-night bg-night">
-                <SlabSequence targetProgress={slabProgress} />
+                {/* Preview mode switch hidden under prefers-reduced-motion */}
+                {!reduced && (
+                  <div
+                    role="group"
+                    aria-label="Hardware preview mode"
+                    className="pointer-events-auto absolute left-3 top-3 z-20 inline-flex border border-line-night-strong bg-night/95 p-0.5 rounded-[2px]"
+                  >
+                    {(
+                      [
+                        { id: "3d", label: "Live 3D" },
+                        { id: "film", label: "Motion film" },
+                      ] as const
+                    ).map((mode) => {
+                      const active = previewMode === mode.id;
+                      return (
+                        <button
+                          key={mode.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setPreviewMode(mode.id)}
+                          className={`relative px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
+                            active ? "text-night" : "text-on-night-muted hover:text-on-night"
+                          }`}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="slab-mode-pill"
+                              aria-hidden="true"
+                              transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                              className="absolute inset-0 bg-on-night rounded-[1px]"
+                            />
+                          )}
+                          <span className="relative z-10">{mode.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {previewMode === "3d" && !reduced ? (
+                  <MonolithViewer expand={slabProgress} />
+                ) : (
+                  <SlabSequence targetProgress={slabProgress} />
+                )}
+
+                <span className="pointer-events-none absolute bottom-2.5 right-3 font-mono text-[11px] text-on-night-muted">
+                  {reduced
+                    ? "Static layer preview"
+                    : previewMode === "3d"
+                      ? "Blender GLB — drag to orbit"
+                      : `Layer ${activeService.index}`}
+                </span>
               </div>
 
               <div className="p-6">
@@ -211,13 +296,17 @@ export function WhatIBuild() {
                       ))}
                     </div>
 
-                    <a
-                      href="#contact"
-                      className="mt-6 inline-flex items-center gap-2 bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition-opacity duration-200 hover:opacity-90 rounded-[2px]"
-                    >
-                      <span>Discuss a similar project</span>
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </a>
+                    <div className="mt-6">
+                      <Magnetic intensity={0.22}>
+                        <a
+                          href="#contact"
+                          className="inline-flex items-center gap-2 bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition-transform duration-150 hover:opacity-90 active:scale-[0.97] rounded-[2px]"
+                        >
+                          <span>Discuss a similar project</span>
+                          <ArrowRight size={15} aria-hidden="true" />
+                        </a>
+                      </Magnetic>
+                    </div>
                   </motion.div>
                 </AnimatePresence>
               </div>

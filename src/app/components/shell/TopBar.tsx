@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { List, X } from "@phosphor-icons/react";
 import { site } from "@/lib/site";
+import { ScrollProgressRail } from "@/app/components/motion/ScrollProgressRail";
 
 interface TopBarProps {
   onOpenAssistant: () => void;
@@ -92,7 +93,7 @@ export function TopBar({ onOpenAssistant }: TopBarProps) {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-40 h-16 border-b backdrop-blur-md ${headerTone}`}
+        className={`fixed inset-x-0 top-0 z-40 h-16 border-b ${headerTone}`}
       >
         <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-6">
           <a
@@ -150,6 +151,7 @@ export function TopBar({ onOpenAssistant }: TopBarProps) {
             <List size={18} weight="regular" />
           </button>
         </div>
+        <ScrollProgressRail />
       </header>
 
       <dialog
@@ -179,6 +181,7 @@ export function TopBar({ onOpenAssistant }: TopBarProps) {
             <a
               key={item.id}
               href={`#${item.id}`}
+              aria-current={activeId === item.id ? "location" : undefined}
               onClick={closeMenu}
               className="flex items-center justify-between py-4 text-base text-ink hover:text-accent-on-paper"
             >
